@@ -87,3 +87,13 @@ curl http://localhost:8080/api/tasks
 - Autenticación con Spring Security.
 - Documentación con Swagger/OpenAPI.
 - Sustituir H2 por PostgreSQL en producción.
+
+<!-- BEGIN cc:que-se-valora -->
+¡Hola! Me alegro de que estés trabajando en tu proyecto de Spring Boot Tareas. Para que tengas una idea clara de qué se valora cuando lo revise, he preparado esta sección.
+
+## 📋 Qué se valora
+
+Cuando revise tu proyecto, **lo que más pesa** es que la aplicación funcione correctamente y cumpla con todo lo que se pide en el enunciado. También le doy un **peso importante** a la calidad de tu código y a cómo has estructurado tu proyecto, buscando que sea limpio y bien organizado. El vídeo demo también tiene un **peso importante**, ya que me permite ver tu aplicación en acción y cómo la presentas. Finalmente, aunque con un **peso menor**, me fijaré en la documentación que incluyas y en las decisiones que hayas tomado, para entender tu proceso de pensamiento.
+
+Recuerda que el enunciado del proyecto es la guía principal, y la evaluación no penalizará por cosas que no se pidan explícitamente en él.
+<!-- END cc:que-se-valora -->
