@@ -1,0 +1,53 @@
+# En cada push: Checkstyle, tests con H2 y cobertura con JaCoCo.
+#
+# El runner `cloudrun` usa el ejecutor shell: no hay Docker e ignora image: y services:.
+# Por eso los tests usan H2 en memoria y no Testcontainers.
+
+stages:
+  - verify
+
+verify:
+  stage: verify
+  tags: [cloudrun]
+  variables:
+    MAVEN_USER_HOME: "$CI_PROJECT_DIR/.m2"
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  cache:
+    key:
+      files:
+        - pom.xml
+        - .mvn/wrapper/maven-wrapper.properties
+    paths:
+      - .m2/
+  before_script:
+    # Diagnóstico: ningún fallo debe impedir ver el resto.
+    - java -version || true
+    - javac -version || true
+    - echo "JAVA_HOME=$JAVA_HOME"
+    - ls -la mvnw
+    - ./mvnw --version || true
+  script:
+    # Con JDK 25 o superior se compila para Java 25; con 21-24, para Java 21.
+    - |
+      JDK_MAJOR=$(javac -version 2>&1 | awk '/^javac [0-9]/ { split($2, v, "."); print v[1] }')
+      if [ "${JDK_MAJOR:-0}" -lt 21 ]; then
+        echo "Se necesita un JDK 21 o superior; el runner tiene: ${JDK_MAJOR:-ninguno}"
+        exit 1
+      fi
+      if [ "$JDK_MAJOR" -ge 25 ]; then JAVA_RELEASE=25; else JAVA_RELEASE=21; fi
+      echo "JDK $JDK_MAJOR, compilando para Java $JAVA_RELEASE"
+    - ./mvnw --batch-mode --no-transfer-progress checkstyle:check@lint
+    - ./mvnw --batch-mode --no-transfer-progress -Djava.version=$JAVA_RELEASE -Dcheckstyle.skip clean verify
+    # JaCoCo no imprime el porcentaje. Columnas 8 y 9 del CSV: líneas no cubiertas y cubiertas.
+    - |
+      LC_ALL=C awk -F, 'NR > 1 { missed += $8; covered += $9 }
+        END { if (missed + covered == 0) exit 1; printf "Lines: %.2f%%\n", 100 * covered / (missed + covered) }' \
+        target/site/jacoco/jacoco.csv
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - target/site/jacoco/
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
