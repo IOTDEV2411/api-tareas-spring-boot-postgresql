@@ -80,8 +80,7 @@ Consultadas el 2026-12-27 en `start.spring.io/metadata/client` y Maven Central. 
 Descartadas: 4.1.4 + springdoc 3.2.0 (soporte OSS solo hasta el 2027-07-31); 3.2 (la del README) y 3.5.x, sin soporte
 OSS; y 4.0.x, cuyo soporte termina el 2026-12-31.
 
-**Sintaxis:** mientras no se confirme el JDK del runner, no usar sintaxis ni APIs exclusivas de Java 22–25. El código debe
-compilar también con `-Djava.version=21`.
+**Sintaxis:** sin sintaxis ni APIs exclusivas de Java 22–25. El código compila también con `-Djava.version=21`.
 
 ### Dependencias
 
@@ -123,6 +122,7 @@ solo comprueba que la entidad coincide. `ddl-auto=update` no deja historial ni g
 │   ├── benchmarks.md
 │   └── uso-de-ia.md
 ├── scripts/
+│   ├── ci-jdk.sh              # solo CI: instala el JDK en el runner
 │   └── Benchmark.java         # java scripts/Benchmark.java, con la API en marcha
 └── src/
     ├── main/
@@ -271,10 +271,9 @@ mvnw text eol=lf
 - Job con `tags: [cloudrun]` y ejecutor shell sin Docker: sin `image:`, `services:` ni Testcontainers.
 - **Primer paso, diagnóstico:** `java -version`, `javac -version`, `echo $JAVA_HOME`, `ls -la mvnw` y
   `./mvnw --version`. Los fallos de las sondas de Java no deben impedir ver el resto.
-- **JDK del runner: sin confirmar.** No asumir Java 25. Según el resultado:
-  - JDK 25: sin cambios.
-  - JDK 21: compilar en CI con `-Djava.version=21`, sin usar funciones posteriores a Java 21.
-  - JDK 17, anterior o ausente: descargar un JDK 25 dentro de `$CI_PROJECT_DIR` y cachearlo. Consultarlo antes.
+- **El runner no trae Java** (confirmado en el pipeline #7549). `scripts/ci-jdk.sh` descarga Temurin JDK 25 en
+  `$CI_PROJECT_DIR/.jdk`, con versión fija y suma SHA-256, y se cachea. Para actualizarlo, cambiar ambas en el script.
+- GitLab ejecuta los scripts con `pipefail`: un comando inexistente dentro de `$(...)` corta el job sin mensaje.
 - Caché dentro del proyecto: `MAVEN_OPTS=-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository` y
   `MAVEN_USER_HOME=$CI_PROJECT_DIR/.m2`, que guarda también la distribución del wrapper.
 - Pasos: diagnóstico → Checkstyle → tests con perfil `test` → informe de JaCoCo.
@@ -283,7 +282,7 @@ mvnw text eol=lf
 
 - `maven-checkstyle-plugin` 3.6.0 usa por defecto Checkstyle 9.3, de 2022. Se declara la 14.5.0 como
   dependencia del plugin; la combinación está verificada con JDK 25.
-- Checkstyle 13.x y 14.x exigen JDK 21 o superior para ejecutarse; condiciona el JDK del runner.
+- Checkstyle 13.x y 14.x exigen JDK 21 o superior para ejecutarse.
 - Se prefiere a Spotless con google-java-format porque ese formateador depende de APIs internas de `javac`, sensibles a
   cada versión del JDK.
 

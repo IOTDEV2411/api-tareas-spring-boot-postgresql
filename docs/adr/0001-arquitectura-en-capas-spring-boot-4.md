@@ -26,4 +26,5 @@ Spring Boot 3.2 y 3.5 ya no tienen soporte OSS y el de 4.0 termina el 2026-12-31
 - Quien use `PUT` para cambiar un solo campo pierde los demás. Está documentado en OpenAPI; una edición parcial
   correspondería a `PATCH`.
 - El formato de error es sencillo, a costa de no seguir el estándar RFC 9457.
-- Hasta conocer el JDK del runner, el código evita la sintaxis posterior a Java 21.
+- El runner de GitLab no trae Java: el pipeline instala un JDK 25 fijado en `scripts/ci-jdk.sh`.
+- El código evita la sintaxis posterior a Java 21, así que también compila para esa versión.

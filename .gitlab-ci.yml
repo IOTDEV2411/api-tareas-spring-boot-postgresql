@@ -1,7 +1,7 @@
 # En cada push: Checkstyle, tests con H2 y cobertura con JaCoCo.
 #
 # El runner `cloudrun` usa el ejecutor shell: no hay Docker e ignora image: y services:.
-# Por eso los tests usan H2 en memoria y no Testcontainers.
+# Por eso los tests usan H2 en memoria y no Testcontainers. Tampoco trae Java: lo instala scripts/ci-jdk.sh.
 
 stages:
   - verify
@@ -10,34 +10,31 @@ verify:
   stage: verify
   tags: [cloudrun]
   variables:
+    JAVA_HOME: "$CI_PROJECT_DIR/.jdk"
     MAVEN_USER_HOME: "$CI_PROJECT_DIR/.m2"
     MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
   cache:
-    key:
-      files:
-        - pom.xml
-        - .mvn/wrapper/maven-wrapper.properties
-    paths:
-      - .m2/
+    - key:
+        files:
+          - pom.xml
+          - .mvn/wrapper/maven-wrapper.properties
+      paths:
+        - .m2/
+    - key:
+        files:
+          - scripts/ci-jdk.sh
+      paths:
+        - .jdk/
   before_script:
-    # Diagnóstico: ningún fallo debe impedir ver el resto.
-    - java -version || true
-    - javac -version || true
-    - echo "JAVA_HOME=$JAVA_HOME"
+    - bash scripts/ci-jdk.sh "$JAVA_HOME"
+    - export PATH="$JAVA_HOME/bin:$PATH"
+    - java -version
+    - javac -version
     - ls -la mvnw
-    - ./mvnw --version || true
+    - ./mvnw --version
   script:
-    # Con JDK 25 o superior se compila para Java 25; con 21-24, para Java 21.
-    - |
-      JDK_MAJOR=$(javac -version 2>&1 | awk '/^javac [0-9]/ { split($2, v, "."); print v[1] }')
-      if [ "${JDK_MAJOR:-0}" -lt 21 ]; then
-        echo "Se necesita un JDK 21 o superior; el runner tiene: ${JDK_MAJOR:-ninguno}"
-        exit 1
-      fi
-      if [ "$JDK_MAJOR" -ge 25 ]; then JAVA_RELEASE=25; else JAVA_RELEASE=21; fi
-      echo "JDK $JDK_MAJOR, compilando para Java $JAVA_RELEASE"
     - ./mvnw --batch-mode --no-transfer-progress checkstyle:check@lint
-    - ./mvnw --batch-mode --no-transfer-progress -Djava.version=$JAVA_RELEASE -Dcheckstyle.skip clean verify
+    - ./mvnw --batch-mode --no-transfer-progress -Dcheckstyle.skip clean verify
     # JaCoCo no imprime el porcentaje. Columnas 8 y 9 del CSV: líneas no cubiertas y cubiertas.
     - |
       LC_ALL=C awk -F, 'NR > 1 { missed += $8; covered += $9 }

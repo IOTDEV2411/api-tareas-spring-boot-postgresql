@@ -1,6 +1,7 @@
 # Build
 target/
 .m2/
+.jdk/
 .mvn/wrapper/maven-wrapper.jar
 
 # Entorno: solo se versiona la plantilla

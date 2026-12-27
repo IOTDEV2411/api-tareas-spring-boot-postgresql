@@ -48,6 +48,8 @@ Los requisitos están resumidos en [`PROMPT.md`](../PROMPT.md), y las reglas de 
   `save()` la respuesta llevaría la fecha anterior. Se usa `saveAndFlush()`, y un test lo comprueba.
 - **Posible test inestable:** comparar dos fechas consecutivas depende de la precisión del reloj. El test pone la fila en
   2020 y comprueba que `updatedAt` avanza, sin esperas.
+- **Primer pipeline fallido:** el runner no tiene Java. El job debía avisarlo, pero terminó sin mensaje: con `pipefail`, el
+  script de la IA se cortó al buscar `javac`. Ahora `scripts/ci-jdk.sh` instala un JDK 25 con versión y suma fijas.
 
 ## 4. Cómo se verificó
 
@@ -61,4 +63,4 @@ Los requisitos están resumidos en [`PROMPT.md`](../PROMPT.md), y las reglas de 
   los tiempos absolutos variaron casi al doble, así que la conclusión usa la mejora relativa.
 - Persistencia en PostgreSQL 18: se creó una tarea, el alumno reinició la API y la consultó con `psql`. Seguía ahí, con las
   mismas fechas, también por HTTP. El historial de Flyway muestra la migración 1 aplicada con éxito.
-- **Pendiente:** el primer pipeline de GitLab.
+- **Pendiente:** el primer pipeline de GitLab en verde.
