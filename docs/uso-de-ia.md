@@ -63,4 +63,4 @@ Los requisitos están resumidos en [`PROMPT.md`](../PROMPT.md), y las reglas de 
   los tiempos absolutos variaron casi al doble, así que la conclusión usa la mejora relativa.
 - Persistencia en PostgreSQL 18: se creó una tarea, el alumno reinició la API y la consultó con `psql`. Seguía ahí, con las
   mismas fechas, también por HTTP. El historial de Flyway muestra la migración 1 aplicada con éxito.
-- **Pendiente:** el primer pipeline de GitLab en verde.
+- Pipeline #7550 de GitLab en verde, en Linux: Checkstyle, tests y 95,45 % de líneas, igual que en local.
