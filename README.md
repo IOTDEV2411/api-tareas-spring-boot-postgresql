@@ -1,7 +1,11 @@
 # ☕ API de Tareas — Spring Boot
 
-[![pipeline](https://gitlab.codecrypto.academy/simeonvega24/1.3.10-sprint-boot-tareas/badges/main/pipeline.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.3.10-sprint-boot-tareas/-/pipelines)
-[![coverage](https://gitlab.codecrypto.academy/simeonvega24/1.3.10-sprint-boot-tareas/badges/main/coverage.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.3.10-sprint-boot-tareas/-/pipelines)
+[![CI](https://github.com/IOTDEV2411/api-tareas-spring-boot-postgresql/actions/workflows/ci.yml/badge.svg)](https://github.com/IOTDEV2411/api-tareas-spring-boot-postgresql/actions/workflows/ci.yml)
+![cobertura](https://img.shields.io/badge/cobertura_de_l%C3%ADneas-95%25-brightgreen)
+
+> 🎓 Proyecto del máster **MISEIA** (CodeCrypto Academy). Este repositorio es la versión de
+> portafolio: el desarrollo y la evaluación se hicieron en el GitLab del curso, cuyo pipeline
+> ([`.gitlab-ci.yml`](.gitlab-ci.yml)) se conserva; aquí la CI corre en GitHub Actions.
 
 ## 🎯 Objetivo del proyecto
 
@@ -181,7 +185,7 @@ Maven no genera un lockfile: las versiones quedan fijadas en `pom.xml`, en el BO
 ## 🧭 Decisiones
 
 - **Reemplazo completo en `PUT`:** es la semántica de HTTP y deja un único esquema de entrada. A cambio, quien quiera modificar un campo debe enviarlos todos.
-- **H2 en la CI:** el runner no tiene Docker, así que los tests funcionan en cualquier equipo. A cambio, no prueban PostgreSQL, y hace falta la verificación manual de abajo.
+- **H2 en la CI:** el runner del curso no tiene Docker, así que los tests funcionan en cualquier equipo. A cambio, no prueban PostgreSQL, y hace falta la verificación manual de abajo.
 - **Flyway en lugar de `ddl-auto=update`:** el esquema queda versionado, a cambio de escribir el SQL.
 
 Detalle en los ADR: [arquitectura](docs/adr/0001-arquitectura-en-capas-spring-boot-4.md), [base de datos](docs/adr/0002-postgresql-18-y-h2-en-ci.md) y [OpenAPI](docs/adr/0003-contrato-openapi-con-springdoc.md). Además, reutilizar la conexión HTTP reduce la latencia mediana alrededor de un 32 %: método y resultados en [benchmarks](docs/benchmarks.md).
@@ -203,7 +207,7 @@ Detalle en los ADR: [arquitectura](docs/adr/0001-arquitectura-en-capas-spring-bo
 | Arranque (`TareasApplication`) | 33,33 % |
 | **Total** | **95,45 %** |
 
-El pipeline de GitLab ejecuta lo mismo en cada push ([`.gitlab-ci.yml`](.gitlab-ci.yml)).
+GitHub Actions ejecuta lo mismo en cada push ([`ci.yml`](.github/workflows/ci.yml)).
 
 ### Persistencia tras un reinicio
 
@@ -239,13 +243,3 @@ Qué se pidió, qué se cambió del borrador y cómo se verificó: [docs/uso-de-
 - Paginación con `Pageable`.
 - Autenticación con Spring Security.
 - Despliegue público.
-
-<!-- BEGIN cc:que-se-valora -->
-¡Hola! Me alegro de que estés trabajando en tu proyecto de Spring Boot Tareas. Para que tengas una idea clara de qué se valora cuando lo revise, he preparado esta sección.
-
-## 📋 Qué se valora
-
-Cuando revise tu proyecto, **lo que más pesa** es que la aplicación funcione correctamente y cumpla con todo lo que se pide en el enunciado. También le doy un **peso importante** a la calidad de tu código y a cómo has estructurado tu proyecto, buscando que sea limpio y bien organizado. El vídeo demo también tiene un **peso importante**, ya que me permite ver tu aplicación en acción y cómo la presentas. Finalmente, aunque con un **peso menor**, me fijaré en la documentación que incluyas y en las decisiones que hayas tomado, para entender tu proceso de pensamiento.
-
-Recuerda que el enunciado del proyecto es la guía principal, y la evaluación no penalizará por cosas que no se pidan explícitamente en él.
-<!-- END cc:que-se-valora -->

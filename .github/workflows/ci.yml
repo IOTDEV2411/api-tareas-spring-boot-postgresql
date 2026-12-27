@@ -1,0 +1,27 @@
+# CI de la versión de portafolio (GitHub). La del curso es .gitlab-ci.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Checkstyle, tests y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - run: ./mvnw --batch-mode --no-transfer-progress checkstyle:check@lint
+      # Tests con H2 en memoria y umbral de cobertura de JaCoCo (60 % de líneas).
+      - run: ./mvnw --batch-mode --no-transfer-progress -Dcheckstyle.skip clean verify
